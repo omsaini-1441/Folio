@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import Magnetic from './Magnetic'
 import { projects, type Project } from '../data/portfolio'
 import { Highlight } from '../lib/highlight'
 
@@ -68,9 +69,18 @@ function buildVariants(reduce: boolean) {
 
 function Arrow({ dir }: { dir: 1 | -1 }) {
   return (
-    <svg className="relative z-10" width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden>
+    <svg
+      className={`relative z-10 transition-transform duration-300 ${
+        dir === 1 ? 'group-hover:translate-x-0.5' : 'group-hover:-translate-x-0.5'
+      }`}
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+    >
       <path
-        d={dir === 1 ? 'M7 17h20M19 8l9 9-9 9' : 'M27 17H7M15 8 6 17l9 9'}
+        d={dir === 1 ? 'M5 12h14M13 6l6 6-6 6' : 'M19 12H5M11 6l-6 6 6 6'}
         stroke="currentColor"
         strokeWidth="1.75"
         strokeLinecap="round"
@@ -91,23 +101,23 @@ function EdgeControl({
 }) {
   const next = dir === 1
   return (
-    <button
-      type="button"
-      aria-label={label}
-      data-cursor="quiet"
-      onClick={onClick}
-      className={`absolute top-1/2 z-30 flex h-24 w-11 -translate-y-1/2 items-center text-paper transition-colors duration-300 hover:text-accent focus-visible:text-accent focus-visible:outline-none md:h-28 ${
-        next ? 'right-0 justify-end' : 'left-0 justify-start'
+    <div
+      className={`absolute top-[96px] z-30 -translate-y-1/2 sm:top-[152px] md:top-[176px] ${
+        next ? 'right-0' : 'left-0'
       }`}
     >
-      <span
-        aria-hidden
-        className={`pointer-events-none absolute top-1/2 h-20 w-10 -translate-y-1/2 from-paper/18 to-transparent ${
-          next ? 'right-0 bg-gradient-to-l' : 'left-0 bg-gradient-to-r'
-        }`}
-      />
-      <Arrow dir={dir} />
-    </button>
+      <Magnetic strength={0.28}>
+        <button
+          type="button"
+          aria-label={label}
+          data-hover
+          onClick={onClick}
+          className="group flex size-10 items-center justify-center rounded-full border border-paper/20 bg-ink-2/90 text-paper backdrop-blur-md transition-colors duration-300 hover:border-accent hover:text-accent active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:size-12"
+        >
+          <Arrow dir={dir} />
+        </button>
+      </Magnetic>
+    </div>
   )
 }
 
@@ -126,11 +136,11 @@ function DeckSlide({ project, reduce }: { project: Project; reduce: boolean }) {
       aria-roledescription="slide"
       aria-label={`${project.title}, ${project.index} of ${projects.length}`}
     >
-      <div className="grid items-start gap-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.12fr)] md:gap-8 lg:gap-14">
-        <div className="order-2 min-w-0 pl-12 md:order-1 md:py-6 md:pl-14">
+      <div className="grid items-start gap-8 md:grid-cols-[minmax(0,0.96fr)_minmax(0,1.08fr)] md:gap-8 lg:gap-12">
+        <div className="order-2 min-w-0 md:order-1 md:py-2 md:pl-16">
           <motion.h3
             variants={v.title}
-            className="max-w-full font-display text-[clamp(2rem,7.4vw,4.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.03em] text-balance text-paper"
+            className="max-w-full font-display text-[clamp(1.9rem,6.8vw,2.85rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.03em] text-balance text-paper md:text-[clamp(2rem,3.55vw,3.25rem)]"
           >
             {project.title}
           </motion.h3>
@@ -144,23 +154,29 @@ function DeckSlide({ project, reduce }: { project: Project; reduce: boolean }) {
             {project.year}
           </motion.p>
 
-          <motion.p
-            variants={v.problem}
-            className="mt-8 max-w-lg text-base leading-relaxed text-paper md:text-[17px]"
-          >
-            <span className="font-display font-semibold text-accent">The trouble. </span>
-            <Highlight text={project.problem} />
-          </motion.p>
+          <div className="mt-7 max-w-xl divide-y divide-line border-t border-line">
+            <motion.div variants={v.problem} className="py-4">
+              <h4 className="mb-2 flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-paper/65">
+                <span className="inline-block size-1.5 rounded-full bg-paper/45" aria-hidden />
+                The trouble
+              </h4>
+              <p className="text-[15px] leading-[1.65] text-paper/85 md:text-base">
+                <Highlight text={project.problem} />
+              </p>
+            </motion.div>
 
-          <motion.p
-            variants={v.solution}
-            className="mt-5 max-w-lg text-base leading-relaxed text-paper/85 md:text-[17px]"
-          >
-            <span className="font-display font-semibold text-accent">What changed. </span>
-            <Highlight text={project.solution} />
-          </motion.p>
+            <motion.div variants={v.solution} className="pt-4">
+              <h4 className="mb-2 flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-accent">
+                <span className="inline-block size-1.5 rounded-full bg-accent" aria-hidden />
+                What changed
+              </h4>
+              <p className="text-[15px] leading-[1.65] text-paper md:text-base">
+                <Highlight text={project.solution} />
+              </p>
+            </motion.div>
+          </div>
 
-          <motion.ul variants={v.stack} className="mt-8 flex max-w-xl flex-wrap gap-2">
+          <motion.ul variants={v.stack} className="mt-7 flex max-w-xl flex-wrap gap-2">
             {project.stack.map((tech) => (
               <li
                 key={tech}
@@ -173,7 +189,7 @@ function DeckSlide({ project, reduce }: { project: Project; reduce: boolean }) {
         </div>
 
         <div
-          className="relative order-1 touch-pan-y select-none py-3 pr-12 md:order-2 md:pr-16"
+          className="relative order-1 touch-pan-y select-none px-12 py-3 md:order-2 md:pl-0 md:pr-16"
           onPointerDown={(e) => {
             if (e.pointerType === 'mouse' && e.button !== 0) return
             e.currentTarget.setPointerCapture(e.pointerId)
@@ -193,6 +209,11 @@ function DeckSlide({ project, reduce }: { project: Project; reduce: boolean }) {
             drag.current = null
           }}
         >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-6 -z-10 rounded-full opacity-20 blur-3xl transition-colors duration-500"
+            style={{ background: `radial-gradient(circle at 60% 45%, ${project.accent}, transparent 68%)` }}
+          />
           <div className="grid">
             <motion.div variants={v.back} className="col-start-1 row-start-1 ml-auto w-[82%] self-start pb-16 sm:pb-14">
               <div className="-rotate-[1.75deg] overflow-hidden rounded-2xl bg-ink-2 shadow-[8px_18px_32px_-16px_rgba(0,0,0,0.7)]">
@@ -331,35 +352,34 @@ export default function Projects() {
       id="work"
       aria-roledescription="carousel"
       aria-label="Selected work"
-      className="scroll-mt-24 px-5 py-24 md:px-10 md:py-32"
+      className="scroll-mt-20 px-5 py-20 md:px-10 md:py-24"
     >
-      <div className="mb-14 flex items-baseline gap-3 md:mb-20">
-        <motion.span
-          className="font-mono text-xs text-accent"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: '-10%' }}
-          transition={{ duration: 0.6 }}
-        >
-          03
-        </motion.span>
-        <motion.h2
-          className="font-display text-lg font-semibold uppercase tracking-tight text-paper/70 md:text-2xl"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: '-10%' }}
-          transition={{ duration: 0.6 }}
-        >
-          Recent Work
-        </motion.h2>
-      </div>
+      <motion.div
+        className="mb-10 flex items-baseline justify-between gap-4 md:mb-12"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 'some' }}
+        transition={{ duration: 0.6 }}
+      >
+        <div className="flex items-baseline gap-3">
+          <span className="font-mono text-xs text-accent">03</span>
+          <h2 className="font-display text-lg font-semibold uppercase tracking-tight text-paper/70 md:text-2xl">
+            Recent Work
+          </h2>
+        </div>
+        <span className="font-mono text-xs tabular-nums tracking-[0.2em] text-muted">
+          <span className="text-accent">{project.index}</span>
+          <span className="mx-1.5 text-paper/25">/</span>
+          {String(projects.length).padStart(2, '0')}
+        </span>
+      </motion.div>
 
       <p className="sr-only" aria-live="polite">
         {project.title}. Project {project.index} of {projects.length}.
       </p>
 
       <div className="relative">
-        <div className="grid overflow-hidden">
+        <div className="grid overflow-hidden md:min-h-[460px]">
           <AnimatePresence initial={false}>
             <DeckSlide key={project.title} project={project} reduce={reduce} />
           </AnimatePresence>

@@ -4,6 +4,7 @@ import { motion, useMotionValue, useSpring } from 'motion/react'
 export default function Cursor() {
   const [enabled, setEnabled] = useState(false)
   const [hovering, setHovering] = useState(false)
+  const [clicking, setClicking] = useState(false)
   const [label, setLabel] = useState('')
 
   const x = useMotionValue(-100)
@@ -33,11 +34,22 @@ export default function Cursor() {
       setLabel(target.dataset.cursorLabel ?? '')
     }
 
+    const onDown = () => setClicking(true)
+    const onUp = () => setClicking(false)
+
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mouseover', onOver)
+    window.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+    window.addEventListener('blur', onUp)
     return () => {
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseover', onOver)
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('blur', onUp)
     }
   }, [x, y])
 
@@ -61,8 +73,9 @@ export default function Cursor() {
       animate={{
         width: label ? 88 : hovering ? 80 : 12,
         height: label ? 88 : hovering ? 80 : 12,
+        scale: clicking ? 0.76 : 1,
       }}
-      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+      transition={{ type: 'spring', stiffness: 440, damping: 28 }}
     >
       {label && (
         <span className="font-mono text-[10px] uppercase tracking-widest text-ink">{label}</span>
