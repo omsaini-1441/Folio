@@ -24,8 +24,13 @@ export default function Cursor() {
 
     const onOver = (e: MouseEvent) => {
       const target = (e.target as HTMLElement).closest<HTMLElement>('a, button, [data-hover]')
-      setHovering(!!target)
-      setLabel(target?.dataset.cursorLabel ?? '')
+      if (!target || target.dataset.cursor === 'quiet') {
+        setHovering(false)
+        setLabel('')
+        return
+      }
+      setHovering(true)
+      setLabel(target.dataset.cursorLabel ?? '')
     }
 
     window.addEventListener('mousemove', onMove)
